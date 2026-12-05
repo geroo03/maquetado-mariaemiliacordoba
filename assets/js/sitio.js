@@ -70,6 +70,31 @@ const PAGINAS = [
   ["sobre-mi.html", "Sobre mí"],
 ];
 
+// Monograma animado (propuesta "Arco" del logo): un arco que se dibuja y las iniciales.
+// Se usa mientras Emilia no cargue un logo propio. La animación corre solo en la
+// primera página de la visita, para que no distraiga al navegar.
+function iniciales(nombre) {
+  return (nombre ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+}
+
+function monograma(nombre) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 64 78");
+  svg.setAttribute("aria-hidden", "true");
+  const arco = document.createElementNS(NS, "path");
+  arco.setAttribute("d", "M4 76 V32 A28 28 0 0 1 60 32 V76");
+  arco.setAttribute("pathLength", "1");
+  arco.setAttribute("class", "arco");
+  svg.append(arco);
+  let animar = false;
+  try {
+    animar = !sessionStorage.getItem("logo-visto");
+    sessionStorage.setItem("logo-visto", "1");
+  } catch { /* sin almacenamiento: sin animación */ }
+  return h("span", { class: `monograma${animar ? " animar" : ""}` }, svg, h("span", { class: "iniciales" }, iniciales(nombre)));
+}
+
 function encabezado(d, paginaActual) {
   const menu = h("nav", { class: "menu", id: "menu", "aria-label": "Principal" },
     PAGINAS.map(([href, nombre]) => h("a", { href, "aria-current": href === paginaActual ? "page" : null }, nombre)),
@@ -79,7 +104,7 @@ function encabezado(d, paginaActual) {
   const logo = srcSeguro(d.marca.logo);
   return h("header", { class: "encabezado" }, h("div", { class: "contenedor" },
     h("a", { href: "index.html", class: "marca" },
-      logo ? h("img", { src: logo, alt: "" }) : null,
+      logo ? h("img", { src: logo, alt: "" }) : monograma(d.marca.nombre),
       h("span", {}, h("span", { class: "marca-nombre" }, d.marca.nombre), h("span", { class: "marca-bajada" }, d.marca.bajada))),
     boton, menu));
 }

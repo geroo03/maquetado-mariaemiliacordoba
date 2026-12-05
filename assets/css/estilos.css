@@ -69,6 +69,19 @@ p { margin: 0 0 1em; }
 .encabezado .contenedor { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; }
 .marca { text-decoration: none; display: flex; align-items: center; gap: 12px; }
 .marca img { height: 40px; width: auto; }
+/* Monograma "Arco": el arco se dibuja, después aparecen las iniciales y el nombre. */
+.monograma { position: relative; width: 38px; height: 46px; flex: none; display: grid; place-items: end center; }
+.monograma svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.monograma .arco { fill: none; stroke: var(--acento-texto); stroke-width: 3; stroke-linecap: round; }
+.monograma .iniciales { position: relative; font-family: var(--letra-titulos); font-size: 20px; line-height: 1; margin-bottom: 7px; letter-spacing: -0.02em; }
+@media (prefers-reduced-motion: no-preference) {
+  .monograma.animar .arco { stroke-dasharray: 1; stroke-dashoffset: 1; animation: logo-arco 1.3s cubic-bezier(.65,0,.35,1) .15s forwards; }
+  .monograma.animar .iniciales { opacity: 0; animation: logo-aparece .6s ease 1.1s forwards; }
+  .monograma.animar + span { opacity: 0; animation: logo-entra .7s ease 1.3s forwards; }
+}
+@keyframes logo-arco { to { stroke-dashoffset: 0; } }
+@keyframes logo-aparece { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes logo-entra { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 .marca-nombre { font-family: var(--letra-titulos); font-size: 26px; line-height: 1; }
 .marca-bajada { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); margin-top: 4px; }
 .menu { display: flex; gap: 28px; align-items: center; }
@@ -336,3 +349,11 @@ textarea { min-height: 110px; resize: vertical; }
 [data-estilo="vidrio"] select option { color: #111; }
 [data-estilo="vidrio"] .boton { border-radius: 999px; box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent), 0 8px 20px color-mix(in srgb, var(--oscuro) 30%, transparent); }
 [data-estilo="vidrio"] .tarjeta .chapa { border-radius: 999px; background: color-mix(in srgb, var(--oscuro) 55%, transparent); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* En celular el nombre y la bajada entran en una línea cada uno junto al monograma. */
+@media (max-width: 600px) {
+  .marca-nombre { font-size: 20px; white-space: nowrap; }
+  .marca-bajada { font-size: 9px; letter-spacing: .06em; }
+  .monograma { width: 32px; height: 39px; }
+  .monograma .iniciales { font-size: 17px; margin-bottom: 6px; }
+}
