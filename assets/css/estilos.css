@@ -296,13 +296,13 @@ textarea { min-height: 110px; resize: vertical; }
   --linea: color-mix(in srgb, var(--texto) 22%, transparent);
   --texto-suave: color-mix(in srgb, var(--texto) 86%, var(--fondo));
 }
-[data-estilo="vidrio"] body {
+/* Las manchas van en una capa fija aparte para poder moverlas sin repintar la página. */
+[data-estilo="vidrio"] body::before {
+  content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(ellipse 60% 45% at 8% 6%, color-mix(in srgb, var(--superficie) 70%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 92% 28%, color-mix(in srgb, var(--acento) 75%, transparent), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 30% 78%, color-mix(in srgb, var(--oscuro) 55%, transparent), transparent 70%),
-    var(--fondo);
-  background-attachment: fixed;
+    radial-gradient(ellipse 45% 35% at 18% 16%, color-mix(in srgb, var(--superficie) 70%, transparent), transparent 70%),
+    radial-gradient(ellipse 38% 32% at 82% 34%, color-mix(in srgb, var(--acento) 75%, transparent), transparent 70%),
+    radial-gradient(ellipse 52% 40% at 36% 76%, color-mix(in srgb, var(--oscuro) 55%, transparent), transparent 70%);
 }
 [data-estilo="vidrio"] :is(.tarjeta, .filtros, .formulario, .ficha, .testimonio, .zona, .valores > div,
   .lista-numerada li, .pasos li > div, .preguntas details, .nota-foto, .tasacion ul) {
@@ -365,3 +365,50 @@ textarea { min-height: 110px; resize: vertical; }
 [data-estilo="vidrio"] .tarjeta.revelar.visible:hover { transform: translateY(-4px); }
 @media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; transform: none; transition: none; } }
 [data-estilo="vidrio"] .tarjeta.revelar { transition: opacity .7s ease var(--retraso, 0ms), transform .7s cubic-bezier(.2,.7,.2,1) var(--retraso, 0ms), box-shadow .2s ease; }
+
+/* ---------- Animaciones extra (estilo vidrio) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* 2. Fondo vivo: las manchas se desplazan muy lento. En pantallas táctiles queda
+     quieto: mover el fondo obliga a recalcular el desenfoque de cada tarjeta. */
+  @media (pointer: fine) {
+    [data-estilo="vidrio"] body::before { animation: deriva 28s ease-in-out infinite alternate; will-change: transform; }
+  }
+
+  /* 1. Brillo: un reflejo cruza el vidrio al aparecer la tarjeta y al pasar el mouse. */
+  [data-estilo="vidrio"] :is(.tarjeta, .lista-numerada li, .zona, .valores > div, .pasos li > div, .testimonio, .formulario, .ficha) { position: relative; overflow: hidden; }
+  [data-estilo="vidrio"] .ficha { overflow: visible; }
+  [data-estilo="vidrio"] :is(.tarjeta, .lista-numerada li, .zona, .valores > div, .pasos li > div, .testimonio)::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, #fff 32%, transparent) 50%, transparent 62%) no-repeat;
+    background-size: 260% 100%; background-position: 160% 0;
+  }
+  [data-estilo="vidrio"] :is(.tarjeta, .lista-numerada li, .zona, .valores > div, .pasos li > div, .testimonio):hover::after {
+    background-position: -60% 0; transition: background-position 1s ease;
+  }
+  [data-estilo="vidrio"] .revelar.visible:is(.tarjeta, .lista-numerada li, .zona, .valores > div, .testimonio)::after,
+  [data-estilo="vidrio"] .pasos li.revelar.visible > div::after {
+    animation: brillo 1.4s ease calc(var(--retraso, 0ms) + 350ms) 1 both;
+  }
+
+  /* 3. Parallax: la foto se mueve más lento que la página (sitio.js pone --parallax). */
+  :is(.hero-foto, .sobre) .marco img { transform: translateY(var(--parallax, 0px)) scale(1.12); will-change: transform; }
+}
+@keyframes deriva {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(4%, -3%, 0) scale(1.06); }
+  100% { transform: translate3d(-3%, 4%, 0) scale(1.02); }
+}
+@keyframes brillo { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+
+/* 4. Barra superior compacta al bajar (sitio.js pone .compacto). */
+.encabezado .contenedor, .marca-nombre, .marca-bajada, .monograma { transition: min-height .3s ease, font-size .3s ease, opacity .25s ease, max-height .3s ease, margin .3s ease, width .3s ease, height .3s ease; }
+.marca-bajada { max-height: 3em; overflow: hidden; }
+.encabezado.compacto { box-shadow: 0 8px 24px color-mix(in srgb, var(--oscuro) 18%, transparent); }
+.encabezado.compacto .contenedor { min-height: 58px; }
+.encabezado.compacto .marca-nombre { font-size: 21px; }
+.encabezado.compacto .marca-bajada { opacity: 0; max-height: 0; margin-top: 0; }
+.encabezado.compacto .monograma { width: 30px; height: 36px; }
+.encabezado.compacto .monograma .iniciales { font-size: 16px; margin-bottom: 5px; }
+[data-estilo="vidrio"] .encabezado.compacto { background: color-mix(in srgb, var(--fondo) 35%, transparent); }
+@media (max-width: 600px) { .encabezado.compacto .marca-nombre { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .encabezado .contenedor, .marca-nombre, .marca-bajada, .monograma { transition: none; } }
