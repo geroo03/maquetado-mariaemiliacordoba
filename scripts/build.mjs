@@ -143,6 +143,28 @@ async function armar({ fuente, destino, contenido, config, titulo, descripcion, 
   window.close();
 }
 
+// ---------- Caché ----------
+// GitHub Pages deja los .css y .js en caché del navegador unos minutos: después de
+// publicar, la página nueva podía cargar el JavaScript viejo. Cada referencia lleva
+// ?v=<huella de assets/>, así un cambio en el código cambia la URL.
+async function versionarAssets() {
+  const hash = createHash("sha256");
+  for (const carpeta of ["assets/css", "assets/js"]) {
+    for (const archivo of (await readdir(join(RAIZ, carpeta))).sort()) hash.update(await readFile(join(RAIZ, carpeta, archivo)));
+  }
+  const v = hash.digest("hex").slice(0, 10);
+  const conVersion = (texto) => texto
+    .replace(/(assets\/(?:css|js)\/[\w-]+\.(?:css|js))(?=["'])/g, `$1?v=${v}`)
+    .replace(/(from\s+"\.\/[\w-]+\.js)(?=")/g, `$1?v=${v}`);
+  for (const archivo of await readdir(DIST)) {
+    if (archivo.endsWith(".html")) await writeFile(join(DIST, archivo), conVersion(await readFile(join(DIST, archivo), "utf8")));
+  }
+  for (const archivo of await readdir(join(DIST, "assets/js"))) {
+    const ruta = join(DIST, "assets/js", archivo);
+    await writeFile(ruta, conVersion(await readFile(ruta, "utf8")));
+  }
+}
+
 // ---------- Principal ----------
 async function main() {
   const config = leerConfig(JSON.parse(await readFile(join(RAIZ, "sitio.config.json"), "utf8")));
@@ -175,6 +197,7 @@ async function main() {
     ? `User-agent: *\nDisallow: /editar.html\nSitemap: ${absoluta(config, "sitemap.xml")}\n`
     : "# Sitio en preparación: no indexar todavía (sitio.config.json → indexar).\nUser-agent: *\nDisallow: /\n");
   if (config.dominio) await writeFile(join(DIST, "CNAME"), `${config.dominio}\n`);
+  await versionarAssets();
 
   console.log(`Listo: dist/ con ${publicas.length} propiedades publicadas y ${fotosEscritas.size} fotos extraídas. Indexar: ${config.indexar ? "sí" : "no"}. URL: ${config.url}`);
 }
