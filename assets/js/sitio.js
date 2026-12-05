@@ -71,8 +71,8 @@ const PAGINAS = [
 ];
 
 // Monograma animado (propuesta "Arco" del logo): un arco que se dibuja y las iniciales.
-// Se usa mientras Emilia no cargue un logo propio. La animación corre solo en la
-// primera página de la visita, para que no distraiga al navegar.
+// Se usa mientras Emilia no cargue un logo propio. Corre en cada carga de página
+// (dura ~2 s); con "reducir movimiento" activado en el dispositivo queda quieto.
 function iniciales(nombre) {
   return (nombre ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
 }
@@ -87,12 +87,7 @@ function monograma(nombre) {
   arco.setAttribute("pathLength", "1");
   arco.setAttribute("class", "arco");
   svg.append(arco);
-  let animar = false;
-  try {
-    animar = !sessionStorage.getItem("logo-visto");
-    sessionStorage.setItem("logo-visto", "1");
-  } catch { /* sin almacenamiento: sin animación */ }
-  return h("span", { class: `monograma${animar ? " animar" : ""}` }, svg, h("span", { class: "iniciales" }, iniciales(nombre)));
+  return h("span", { class: "monograma animar" }, svg, h("span", { class: "iniciales" }, iniciales(nombre)));
 }
 
 function encabezado(d, paginaActual) {
