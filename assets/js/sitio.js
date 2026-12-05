@@ -422,6 +422,31 @@ function animarAlBajar(raiz) {
   }
 }
 
+// ---------- Barra compacta y parallax ----------
+// Un solo listener de scroll, agrupado por cuadro (requestAnimationFrame).
+let cuadroPendiente = false;
+
+function alDesplazar() {
+  cuadroPendiente = false;
+  document.querySelector(".encabezado")?.classList.toggle("compacto", scrollY > 40);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const alto = innerHeight;
+  for (const img of document.querySelectorAll(":is(.hero-foto, .sobre) .marco img")) {
+    const caja = img.parentElement.getBoundingClientRect();
+    if (caja.bottom < 0 || caja.top > alto) continue;
+    const desvio = (caja.top + caja.height / 2 - alto / 2) * -0.08;
+    img.style.setProperty("--parallax", `${Math.max(-36, Math.min(36, desvio)).toFixed(1)}px`);
+  }
+}
+
+function seguirScroll() {
+  if (typeof matchMedia !== "function" || typeof requestAnimationFrame !== "function") return;
+  const pedir = () => { if (!cuadroPendiente) { cuadroPendiente = true; requestAnimationFrame(alDesplazar); } };
+  addEventListener("scroll", pedir, { passive: true });
+  addEventListener("resize", pedir, { passive: true });
+  pedir();
+}
+
 const RENDER = { inicio: paginaInicio, propiedades: paginaPropiedades, propiedad: paginaPropiedad, "sobre-mi": paginaSobreMi, tasacion: paginaTasacion, gracias: paginaGracias, "no-encontrada": paginaNoEncontrada };
 const ARCHIVO = { inicio: "index.html", propiedades: "propiedades.html", "sobre-mi": "sobre-mi.html" };
 
@@ -441,6 +466,7 @@ async function iniciar() {
       pie(datos),
       botonWhatsappFlotante(datos) ?? "");
     animarAlBajar(raiz);
+    seguirScroll();
     // La página generada ya trae el título armado: no se le vuelve a anteponer la marca.
     if (pagina !== "propiedad" && !document.title.startsWith(datos.marca.nombre)) document.title = `${datos.marca.nombre} · ${document.title}`;
   } catch (error) {
