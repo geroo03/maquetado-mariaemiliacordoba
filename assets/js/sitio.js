@@ -203,6 +203,7 @@ function paginaInicio(d) {
     seccion("", h("div", { class: "pasos" },
       h("div", {}, h("span", { class: "antetitulo" }, "Paso a paso"), h("h2", { class: "titulo-seccion" }, d.pasos.titulo)),
       h("ol", {}, d.pasos.items.map((x, n) => h("li", {}, h("span", { class: "num" }, n + 1), h("div", {}, h("h3", {}, x.titulo), t(x.texto, "p"))))))),
+    bloqueTasacionRapida(),
     destacadas.length ? seccion("", h("div", { class: "cabeza-seccion" },
         h("h2", { class: "titulo-seccion" }, "Propiedades"),
         h("div", { style: "justify-self:end" }, h("a", { class: "boton secundario", href: "propiedades.html" }, "Ver todas"))),
@@ -321,6 +322,28 @@ function paginaSobreMi(d) {
   ];
 }
 
+const CIUDADES = ["Córdoba", "Buenos Aires", "Otra"];
+const TIPOS = ["Departamento", "Casa", "PH", "Terreno", "Local u oficina", "Otro"];
+const opciones = (lista) => lista.map((c) => h("option", {}, c));
+
+// Tasación rápida del inicio: un formulario GET común hacia tasacion.html, así
+// funciona aunque falle el JavaScript. No calcula precios: solo adelanta los datos
+// para que el pedido de tasación llegue completo.
+function bloqueTasacionRapida() {
+  const control = (nombre, etiqueta, el) => { el.name = nombre; el.id = `r-${nombre}`; return h("label", { for: el.id }, etiqueta, el); };
+  return seccion("", h("div", { class: "tasacion-rapida" },
+    h("div", {}, h("span", { class: "antetitulo" }, "Tasación sin cargo"),
+      h("h2", { class: "titulo-seccion" }, "¿Cuánto vale tu propiedad?"),
+      h("p", { class: "bajada-seccion" }, "Contame lo básico y seguimos por WhatsApp para coordinar la visita.")),
+    h("form", { action: "tasacion.html", method: "get", class: "rapida-form", "aria-label": "Tasación rápida" },
+      control("ciudad", "Ciudad", h("select", {}, opciones(CIUDADES))),
+      control("tipo", "Tipo", h("select", {}, opciones(TIPOS))),
+      control("barrio", "Barrio", h("input", { placeholder: "Ej.: Nueva Córdoba", autocomplete: "address-level3" })),
+      control("superficie", "Metros (aprox.)", h("input", { type: "number", min: "1", max: "100000", inputmode: "numeric", placeholder: "m²" })),
+      control("ambientes", "Ambientes", h("select", {}, h("option", { value: "" }, "—"), ["1", "2", "3", "4", "5 o más"].map((n) => h("option", {}, n)))),
+      h("button", { class: "boton", type: "submit" }, "Seguir"))));
+}
+
 function campo(nombre, etiqueta, control, { opcional = false, error = "Completá este dato." } = {}) {
   control.name = nombre;
   control.id = `f-${nombre}`;
@@ -338,15 +361,28 @@ function paginaTasacion(d) {
     numero ? null : h("p", { class: "alerta" }, "Falta cargar el WhatsApp de Emilia en el editor: sin eso el formulario no puede enviarse."),
     campo("nombre", "Nombre", h("input", { autocomplete: "name" })),
     h("div", { class: "fila" },
-      campo("ciudad", "Ciudad", h("select", {}, ["Córdoba", "Buenos Aires", "Otra"].map((c) => h("option", {}, c)))),
-      campo("tipo", "Tipo de propiedad", h("select", {}, ["Departamento", "Casa", "PH", "Terreno", "Local u oficina", "Otro"].map((c) => h("option", {}, c))))),
+      campo("ciudad", "Ciudad", h("select", {}, opciones(CIUDADES))),
+      campo("tipo", "Tipo de propiedad", h("select", {}, opciones(TIPOS)))),
     campo("barrio", "Barrio o dirección", h("input", { autocomplete: "street-address" })),
+    h("div", { class: "fila" },
+      campo("superficie", "Metros (aprox.)", h("input", { type: "number", min: "1", max: "100000", inputmode: "numeric" }), { opcional: true, error: "Poné un número." }),
+      campo("ambientes", "Ambientes", h("select", {}, h("option", { value: "" }, "—"), ["1", "2", "3", "4", "5 o más"].map((n) => h("option", {}, n))), { opcional: true })),
     h("div", { class: "fila" },
       campo("telefono", "Tu teléfono", h("input", { type: "tel", autocomplete: "tel", inputmode: "tel" }), { error: "Poné un teléfono válido." }),
       campo("email", "Email", h("input", { type: "email", autocomplete: "email" }), { opcional: true, error: "Revisá el email." })),
     campo("comentario", "Comentario", h("textarea", { placeholder: "Estado, metros aproximados, si tenés apuro…" }), { opcional: true }),
     h("button", { class: "boton", type: "submit", style: "width:100%", disabled: !numero }, "Enviar por WhatsApp"),
     h("p", { class: "aviso" }, x.aviso));
+
+  // Datos que vienen de la tasación rápida del inicio (?tipo=…&barrio=…).
+  const previos = new URLSearchParams(location.search);
+  for (const nombre of ["ciudad", "tipo", "barrio", "superficie", "ambientes"]) {
+    const valor = (previos.get(nombre) ?? "").slice(0, 120);
+    const control = form.elements[nombre];
+    if (!valor || !control) continue;
+    if (control.tagName === "SELECT" && ![...control.options].some((o) => o.value === valor)) continue;
+    control.value = valor;
+  }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -362,6 +398,7 @@ function paginaTasacion(d) {
     const mensaje = [
       "Hola Emilia, quiero tasar mi propiedad.",
       `Nombre: ${f.nombre}`, `Propiedad: ${f.tipo} en ${f.barrio}, ${f.ciudad}`,
+      f.superficie && `Superficie aprox.: ${f.superficie} m²`, f.ambientes && `Ambientes: ${f.ambientes}`,
       `Teléfono: ${f.telefono}`, f.email && `Email: ${f.email}`, f.comentario && `Comentario: ${f.comentario}`,
     ].filter(Boolean).join("\n");
     window.open(enlaceWhatsapp(numero, mensaje), "_blank", "noopener");
@@ -399,7 +436,7 @@ function paginaGracias(d) {
 const REVELAR = [
   ".hero .contenedor > *", ".antetitulo", ".titulo-seccion", ".bajada-seccion", ".cabeza-seccion > div",
   ".lista-numerada li", ".pasos li", ".tarjeta", ".sobre > *", ".valores > div", ".zona", ".testimonio",
-  ".preguntas details", ".cierre .contenedor > *", ".tasacion > *", ".filtros", ".detalle > *",
+  ".preguntas details", ".rapida-form", ".cierre .contenedor > *", ".tasacion > *", ".filtros", ".detalle > *",
 ].join(",");
 
 function animarAlBajar(raiz) {

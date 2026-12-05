@@ -70,6 +70,26 @@ function resumen(texto, largo = 155) {
   return limpio.length > largo ? `${limpio.slice(0, largo - 1).trimEnd()}…` : limpio;
 }
 
+function datosEstructurados(contenido, config, rutaImagen) {
+  const c = contenido.contacto ?? {};
+  const limpio = (v) => (typeof v === "string" && v.trim() && !/\[[^\]]*\]/.test(v) ? v.trim() : undefined);
+  const telefono = (c.whatsapp ?? "").replace(/\D/g, "");
+  const instagram = (c.instagram ?? "").trim().replace(/^@/, "").replace(/[^\w.]/g, "");
+  const ciudades = [/c[oó]rdoba/i.test(c.zonaTexto ?? "") && "Córdoba", /buenos aires/i.test(c.zonaTexto ?? "") && "Buenos Aires"].filter(Boolean);
+  return {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    name: contenido.marca?.nombre,
+    description: limpio(contenido.marca?.bajada),
+    url: config.url,
+    image: rutaImagen && /^[\w./-]+$/.test(rutaImagen) ? absoluta(config, rutaImagen) : undefined,
+    telephone: telefono ? `+${telefono}` : undefined,
+    email: limpio(c.email),
+    areaServed: ciudades.length ? ciudades.map((nombre) => ({ "@type": "City", name: nombre })) : undefined,
+    sameAs: instagram ? [`https://www.instagram.com/${instagram}/`] : undefined,
+  };
+}
+
 let corrida = 0;
 
 async function armar({ fuente, destino, contenido, config, titulo, descripcion, imagen, propiedadId, privada, tipoOg = "website" }) {
@@ -130,6 +150,15 @@ async function armar({ fuente, destino, contenido, config, titulo, descripcion, 
   if (rutaImagen && /^[\w./-]+$/.test(rutaImagen)) {
     meta({ property: "og:image", content: absoluta(config, rutaImagen) });
     meta({ name: "twitter:card", content: "summary_large_image" });
+  }
+
+  // Ficha para Google (schema.org) en el inicio: solo datos que Emilia cargó.
+  if (destino === "index.html") {
+    const ld = doc.createElement("script");
+    ld.type = "application/ld+json";
+    // "<" escapado: el JSON va dentro de un <script> y el contenido viene del editor.
+    ld.textContent = JSON.stringify(datosEstructurados(contenido, config, rutaImagen)).replace(/</g, "\\u003c");
+    cabeza.append(ld);
   }
 
   // El 404 se sirve en cualquier ruta: las rutas relativas tienen que partir de la raíz del sitio.
