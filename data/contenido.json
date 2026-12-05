@@ -1,41 +1,42 @@
 {
   "version": 1,
   "tema": {
-    "paleta": "sierra",
+    "paleta": "propia",
     "colores": {
-      "fondo": "#F3EEE5",
-      "superficie": "#FFFCF6",
-      "texto": "#24201B",
-      "acento": "#A9502B",
-      "oscuro": "#2A2722"
+      "fondo": "#961EE6",
+      "superficie": "#E33EF9",
+      "texto": "#FFFFFF",
+      "acento": "#45186D",
+      "oscuro": "#23123A"
     },
-    "letra": "editorial"
+    "letra": "editorial",
+    "estilo": "vidrio"
   },
   "marca": {
-    "nombre": "Emilia Córdoba",
-    "bajada": "Propiedades en Córdoba",
+    "nombre": "EMILIA CÓRDOBA",
+    "bajada": "INMOBILIARIA Y ABOGADA - BUENOS AIRES Y CÓRDOBA",
     "logo": ""
   },
   "contacto": {
-    "whatsapp": "",
-    "email": "",
-    "instagram": "",
-    "horario": "[Completar: días y horarios de atención]",
-    "zonaTexto": "Córdoba · Buenos Aires"
+    "whatsapp": "5493518115808",
+    "email": "mariaemiliacordoba@gmail.com",
+    "instagram": "@inmobiliariaemiliacordoba",
+    "horario": "Lunes a Sabado de 9 a 18hs.",
+    "zonaTexto": "Córdoba y Buenos Aires"
   },
   "matricula": {
-    "mostrar": false,
-    "texto": ""
+    "mostrar": true,
+    "texto": "CPI 6933"
   },
   "inicio": {
     "etiqueta": "Córdoba · Buenos Aires",
     "titulo": "Vender tu casa es una decisión grande.",
     "tituloDestacado": "Te acompaño en cada paso.",
-    "texto": "Te atiendo yo, de principio a fin: la tasación, las fotos, las visitas y los papeles hasta la escritura. Sin vueltas y con números claros.",
+    "texto": "Te asisto yo, de principio a fin: la tasación, las fotos, las visitas y los papeles hasta la escritura. Sin vueltas y con números claros.",
     "botonPrincipal": "Pedí tu tasación",
     "botonSecundario": "Ver propiedades",
     "foto": "assets/img/emilia.jpg",
-    "notaFoto": "[Completar: una frase corta tuya, como la dirías en persona]"
+    "notaFoto": "En Buenos Aires o en Córdoba... Emilia Córdoba!! Tu nexo inmobiliario y legal entre las dos ciudades."
   },
   "servicios": {
     "titulo": "Qué hago con tu propiedad",
@@ -51,7 +52,7 @@
       },
       {
         "titulo": "Publicación en portales",
-        "texto": "[Completar: en qué portales publicás]"
+        "texto": "ZONAPROP\nMERCADO LIBRE \nCLASIFICADOS LA VOZ"
       },
       {
         "titulo": "Difusión en Instagram",
@@ -82,17 +83,16 @@
   },
   "sobreMi": {
     "titulo": "Hola, soy Emilia",
-    "subtitulo": "[Completar: cómo te presentás en una línea]",
+    "subtitulo": "En Buenos Aires y Córdoba... Emilia Córdoba!",
     "foto": "assets/img/emilia.jpg",
     "historia": [
-      "[Completar: cómo empezaste en esto]",
-      "[Completar: qué te importa cuando trabajás con un propietario]",
-      "[Completar: algo personal que te represente (barrio, familia, una costumbre)]"
+      "Soy Emilia Córdoba, Martillera y Corredora Inmobiliaria egresada del Colegio Nacional de Montserrat (2005) y Abogada recibida en la Universidad Nacional de Córdoba (2015).",
+      "​Con más de 20 años de trayectoria en el rubro, me dedico a acompañar a personas y familias en uno de los pasos más importantes de sus vidas: alcanzar el sueño de la casa propia y resguardar su patrimonio. Mi doble formación me permite brindarte una asesoría integral, combinando el conocimiento comercial del mercado con la seguridad jurídica necesaria en cada instancia: contratos de locación, boletos de compraventa, escrituraciones y operaciones inmobiliarias complejas."
     ],
     "valores": [
       {
-        "titulo": "Te atiendo yo",
-        "texto": "No te paso de mano en mano: hablás siempre conmigo."
+        "titulo": "Seguimiento cercano",
+        "texto": "tanto en Córdoba como ciudad base y alianza con inmobiliarias de Buenos Aires."
       },
       {
         "titulo": "Números claros",
@@ -194,23 +194,23 @@
     "items": [
       {
         "pregunta": "¿Cuánto cobrás de honorarios?",
-        "respuesta": "[Completar por Emilia]"
+        "respuesta": "Los honorarios de los Corredores Públicos Inmobiliarios (CPI) en la Provincia de Córdoba están regulados por la Ley Provincial Nº 9445 (Artículos 24 y 25)\nLos honorarios de los corredores inmobiliarios matriculados en CUCICBA (Colegio Único de Corredores Inmobiliarios de la Ciudad de Buenos Aires) varían según el tipo de operación en CABA. LEY 2340"
       },
       {
         "pregunta": "¿Trabajás con exclusividad?",
-        "respuesta": "[Completar por Emilia]"
+        "respuesta": "Mayor inversión y compromiso: Como inmobiliaria invierto tiempo, esfuerzo y dinero real (fotografías profesionales, recorridos virtuales, campañas publicitarias de pago y home staging) porque tiene la seguridad de que obtendrá un retorno por su trabajo y es por ello que requiero trabajar en exclusividad los primeros 120 dias."
       },
       {
         "pregunta": "¿Cuánto tarda en venderse una propiedad?",
-        "respuesta": "[Completar por Emilia]"
+        "respuesta": "Un inmueble con un precio acorde a su valor real de mercado y una buena estrategia de difusión suele concretar su venta dentro de ese plazo de 4 a 8 meses."
       },
       {
         "pregunta": "¿En qué portales publicás?",
-        "respuesta": "[Completar por Emilia]"
+        "respuesta": "En los mas importante actualmente como ZONAPROP, MERCADO LIBRE Y EN CORDOBA EN AVISOS LA VOZ"
       },
       {
         "pregunta": "¿Qué documentación necesito para vender?",
-        "respuesta": "[Completar por Emilia]"
+        "respuesta": "• Escritura o título de propiedad original: Es el documento principal que acredita que sos el titular legal.\n• Planos de la propiedad y antecedentes catastrales: Para verificar que las medidas y la superficie coincidan con la escritura. En muchos casos se requiere una cédula catastral actualizada confeccionada por un agrimensor (PROVINCIA DE BS AS).\n• Reglamento de Propiedad Horizontal y Administración: Si el inmueble es una Propiedad Horizontal (PH) o departamento.\n• Certificado de dominio e inhibiciones: Emitido por el Registro de la Propiedad Inmueble para confirmar que el bien no tiene embargos ni restricciones.\n\n2. Documentación personal de los vendedores\n\n• DNI vigente de todos los titulares.\n• CUIT o CUIL de cada titular.\n• Constancia del estado civil: Acta de matrimonio, divorcio o certificado de defunción según corresponda. Si es un bien ganancial, se requiere el asentimiento conyugal (la firma del cónyuge).\n• Documentación adicional específica: Si interviene un apoderado, se necesita el poder legal habilitante; si la propiedad viene de una herencia, se requiere la declaratoria de herederos o el trámite por tracto abreviado.\n\n3. Impuestos, tasas y servicios al día\n\n• Impuesto inmobiliario provincial (por ejemplo, Rentas).\n• Tasas municipales de la localidad.\n• Servicios básicos al día (como EPEC, Aguas Cordobesas o Ecogas). BS. AS: EDESUR, METROGAS, aguas.\n• Libre deuda de expensas (si aplica a PH o edificios)"
       }
     ]
   },
@@ -218,7 +218,7 @@
     "titulo": "¿Cuánto vale tu propiedad?",
     "texto": "Dejame tus datos y te escribo para coordinar una visita.",
     "puntos": [
-      "Miro la propiedad en persona, no solo por fotos.",
+      "Miro la propiedad personalmente, no solo por fotos.",
       "Comparo con lo que se publica y se vende en tu zona.",
       "Vos decidís qué hacer, sin compromiso."
     ],
