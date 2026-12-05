@@ -22,6 +22,8 @@ export const LETRAS = {
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+export const ESTILOS = { plano: "Plano (sobrio)", vidrio: "Vidrio (tarjetas translúcidas)" };
+
 /**
  * Nombre de la página generada de una propiedad (la arma scripts/build.mjs).
  * Solo ids simples tienen página propia; el resto usa propiedad.html?id=.
@@ -100,6 +102,13 @@ export function aplicarTema(tema) {
     if (HEX.test(colores[nombre] ?? "")) raiz.setProperty(`--${nombre}`, colores[nombre]);
   }
   if (HEX.test(colores.acento ?? "")) raiz.setProperty("--sobre-acento", textoSobre(colores.acento));
+  // Si el acento no se lee como texto sobre el fondo (ej. violeta oscuro sobre violeta),
+  // para letras y detalles finos se usa una mezcla con el color del texto.
+  if (HEX.test(colores.acento ?? "") && HEX.test(colores.fondo ?? "")) {
+    raiz.setProperty("--acento-texto", contraste(colores.acento, colores.fondo) >= 3
+      ? colores.acento : "color-mix(in srgb, var(--acento) 30%, var(--texto))");
+  }
+  document.documentElement.dataset.estilo = ESTILOS[tema?.estilo] ? tema.estilo : "plano";
   if (HEX.test(colores.oscuro ?? "")) raiz.setProperty("--sobre-oscuro", textoSobre(colores.oscuro) === "#FFFFFF" ? "#F5F0E8" : "#111111");
 
   const letra = LETRAS[tema?.letra] ?? LETRAS.editorial;
