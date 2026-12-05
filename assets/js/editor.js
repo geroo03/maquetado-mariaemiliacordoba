@@ -2,7 +2,7 @@
 // Guarda los cambios como borrador en este navegador (localStorage). Para publicarlos,
 // Emilia usa el botón "Publicar" (sube data/contenido.json al repo con su token,
 // ver github.js) o descarga el archivo y se lo manda a Sebastián.
-import { PALETAS, LETRAS, contraste, leerBorrador, guardarBorrador, borrarBorrador, cargarPublicado, huella } from "./contenido.js";
+import { PALETAS, LETRAS, ESTILOS, contraste, leerBorrador, guardarBorrador, borrarBorrador, cargarPublicado, huella } from "./contenido.js";
 import { REPO, leerToken, guardarToken, publicar } from "./github.js";
 
 let datos = null;
@@ -192,7 +192,8 @@ function revisarContraste() {
   const c = datos.tema.colores;
   const problemas = [];
   if (contraste(c.texto, c.fondo) < 4.5) problemas.push("el texto no se lee bien sobre el fondo");
-  if (contraste(c.texto, c.superficie) < 4.5) problemas.push("el texto no se lee bien sobre las tarjetas");
+  // Con estilo vidrio las tarjetas son translúcidas: el color "superficie" solo tiñe el fondo.
+  if (datos.tema.estilo !== "vidrio" && contraste(c.texto, c.superficie) < 4.5) problemas.push("el texto no se lee bien sobre las tarjetas");
   if (contraste(c.acento, c.fondo) < 3) problemas.push("el color de acento se pierde sobre el fondo");
   avisoContraste.replaceChildren(problemas.length
     ? h("p", { class: "aviso error" }, `Ojo: ${problemas.join(", ")}. Probá un color más oscuro o más claro.`)
@@ -211,6 +212,9 @@ const PESTANAS = {
     const letra = h("select", {}, Object.entries(LETRAS).map(([k, l]) => h("option", { value: k }, l.nombre)));
     letra.value = datos.tema.letra ?? "editorial";
     letra.addEventListener("change", () => { datos.tema.letra = letra.value; cambio(); });
+    const estilo = h("select", {}, Object.entries(ESTILOS).map(([k, nombre]) => h("option", { value: k }, nombre)));
+    estilo.value = ESTILOS[datos.tema.estilo] ? datos.tema.estilo : "plano";
+    estilo.addEventListener("change", () => { datos.tema.estilo = estilo.value; revisarContraste(); cambio(); });
     return [
       h("h2", {}, "Elegí una paleta"),
       h("p", { class: "ayuda" }, "Tocá una para probarla. Después podés ajustar cada color abajo."),
@@ -222,6 +226,8 @@ const PESTANAS = {
       campoColor("tema.colores.texto", "Texto", "Tiene que leerse bien sobre el fondo."),
       campoColor("tema.colores.acento", "Acento", "Botones, números y detalles."),
       campoColor("tema.colores.oscuro", "Bloques oscuros y pie", "El final de la página."),
+      h("h2", {}, "Estilo de tarjetas"),
+      h("label", { class: "c" }, h("span", {}, "Estilo"), estilo),
       h("h2", {}, "Letra"),
       h("label", { class: "c" }, h("span", {}, "Combinación de letras"), letra),
     ];
