@@ -357,3 +357,11 @@ textarea { min-height: 110px; resize: vertical; }
   .monograma { width: 32px; height: 39px; }
   .monograma .iniciales { font-size: 17px; margin-bottom: 6px; }
 }
+
+/* ---------- Aparición al bajar (la activa sitio.js) ---------- */
+.revelar { opacity: 0; transform: translateY(28px); transition: opacity .7s ease var(--retraso, 0ms), transform .8s cubic-bezier(.2,.7,.2,1) var(--retraso, 0ms); }
+.revelar.visible { opacity: 1; transform: none; }
+/* La tarjeta de vidrio ya usa transform al pasar el mouse: se conserva una vez visible. */
+[data-estilo="vidrio"] .tarjeta.revelar.visible:hover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; transform: none; transition: none; } }
+[data-estilo="vidrio"] .tarjeta.revelar { transition: opacity .7s ease var(--retraso, 0ms), transform .7s cubic-bezier(.2,.7,.2,1) var(--retraso, 0ms), box-shadow .2s ease; }

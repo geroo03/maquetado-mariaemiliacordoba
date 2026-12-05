@@ -392,6 +392,36 @@ function paginaGracias(d) {
     h("div", { class: "botones", style: "margin-top:32px" }, h("a", { class: "boton", href: "propiedades.html" }, "Ver propiedades"), h("a", { class: "boton secundario", href: "index.html" }, "Volver al inicio")))];
 }
 
+// ---------- Animación al bajar ----------
+// Títulos, tarjetas y bloques aparecen suave cuando entran en pantalla. Solo en el
+// navegador (no en el build) y nunca con "reducir movimiento": así el HTML generado
+// no tiene nada oculto y quien no ve animaciones ve todo de una.
+const REVELAR = [
+  ".hero .contenedor > *", ".antetitulo", ".titulo-seccion", ".bajada-seccion", ".cabeza-seccion > div",
+  ".lista-numerada li", ".pasos li", ".tarjeta", ".sobre > *", ".valores > div", ".zona", ".testimonio",
+  ".preguntas details", ".cierre .contenedor > *", ".tasacion > *", ".filtros", ".detalle > *",
+].join(",");
+
+function animarAlBajar(raiz) {
+  if (typeof IntersectionObserver !== "function" || typeof matchMedia !== "function") return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const elementos = [...raiz.querySelectorAll(REVELAR)].filter((el) => !el.parentElement.closest(".revelar"));
+  const observador = new IntersectionObserver((entradas) => {
+    for (const entrada of entradas) {
+      if (!entrada.isIntersecting) continue;
+      entrada.target.classList.add("visible");
+      observador.unobserve(entrada.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+  for (const el of elementos) {
+    // Escalonado entre hermanos (tarjetas de una grilla, pasos de una lista).
+    const hermanos = [...el.parentElement.children].filter((x) => elementos.includes(x));
+    el.style.setProperty("--retraso", `${Math.min(hermanos.indexOf(el), 5) * 90}ms`);
+    el.classList.add("revelar");
+    observador.observe(el);
+  }
+}
+
 const RENDER = { inicio: paginaInicio, propiedades: paginaPropiedades, propiedad: paginaPropiedad, "sobre-mi": paginaSobreMi, tasacion: paginaTasacion, gracias: paginaGracias, "no-encontrada": paginaNoEncontrada };
 const ARCHIVO = { inicio: "index.html", propiedades: "propiedades.html", "sobre-mi": "sobre-mi.html" };
 
@@ -410,6 +440,7 @@ async function iniciar() {
       h("main", {}, RENDER[pagina](datos)),
       pie(datos),
       botonWhatsappFlotante(datos) ?? "");
+    animarAlBajar(raiz);
     // La página generada ya trae el título armado: no se le vuelve a anteponer la marca.
     if (pagina !== "propiedad" && !document.title.startsWith(datos.marca.nombre)) document.title = `${datos.marca.nombre} · ${document.title}`;
   } catch (error) {
