@@ -412,3 +412,15 @@ textarea { min-height: 110px; resize: vertical; }
 [data-estilo="vidrio"] .encabezado.compacto { background: color-mix(in srgb, var(--fondo) 35%, transparent); }
 @media (max-width: 600px) { .encabezado.compacto .marca-nombre { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .encabezado .contenedor, .marca-nombre, .marca-bajada, .monograma { transition: none; } }
+
+/* ---------- Tasación rápida (inicio) ---------- */
+.tasacion-rapida { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+.rapida-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; align-items: end; padding: clamp(20px, 3vw, 32px); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+.rapida-form label { display: grid; gap: 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+.rapida-form .boton { width: 100%; }
+@media (max-width: 860px) { .tasacion-rapida { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .rapida-form { grid-template-columns: 1fr; } }
+[data-estilo="vidrio"] .rapida-form {
+  background: var(--vidrio); border: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-sombra);
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+}
